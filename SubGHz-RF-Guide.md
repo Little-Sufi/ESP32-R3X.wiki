@@ -41,4 +41,4 @@ ESP32-R3X integrates the **Texas Instruments CC1101** multi-band sub-1GHz transc
 
 ## 🔒 Driver Resilience & Anti-Freeze Architecture
 
-In ESP32-R3X v2.0.0, the Sub-GHz subsystem features **bounded 1500µs SPI timeout protection** in `SmartRC-CC1101-Driver-Lib-master`. If the CC1101 transceiver is disconnected or unpowered, the driver automatically aborts operations and yields CPU time back to the FreeRTOS scheduler, completely preventing watchdog timeouts and device freezing.
+In ESP32-R3X v1.0.0, the Sub-GHz subsystem features **bounded 1500µs SPI timeout protection** in `SmartRC-CC1101-Driver-Lib-master`. If the CC1101 transceiver is disconnected or unpowered, the driver automatically aborts operations and yields CPU time back to the FreeRTOS scheduler, completely preventing watchdog timeouts and device freezing.

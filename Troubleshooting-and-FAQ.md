@@ -2,7 +2,7 @@
 
 ### Q1: Why did Sub-GHz freeze previously, and how is it resolved?
 **Answer:** The original open-source CC1101 driver (`SmartRC-CC1101-Driver-Lib`) contained infinite `while(digitalRead(MISO_PIN));` polling loops. When a CC1101 module was unpopulated, bad, or sharing the SPI bus with high-impedance pull-up lines, Core 1 locked indefinitely.  
-In ESP32-R3X v2.0.0, every SPI wait loop is bounded with a **1500µs timeout guard** (`cc1101_wait_miso`). Furthermore, `checkCC1101()` safely probes the chip upon entering the menu and falls back to a graceful simulation mode if no chip is found.
+In ESP32-R3X v1.0.0, every SPI wait loop is bounded with a **1500µs timeout guard** (`cc1101_wait_miso`). Furthermore, `checkCC1101()` safely probes the chip upon entering the menu and falls back to a graceful simulation mode if no chip is found.
 
 ---
 
