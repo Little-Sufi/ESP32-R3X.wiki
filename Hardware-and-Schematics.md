@@ -81,10 +81,58 @@ Shares the SPI data lines with the display and uses a dedicated chip select:
 ### 8. PCF8574 I2C Push-Button Expander
 | Signal | ESP32-S3 GPIO | Description / Notes |
 | :--- | :--- | :--- |
-| **SDA** | **GPIO 1** | I2C Data (Auto-probed across 0x20 – 0x27) |
+| **SDA** | **GPIO 1** | I2C Data (Auto-probed across 0x20 – 0x27 / 0x38 – 0x3F) |
 | **SCL** | **GPIO 2** | I2C Clock (400kHz Fast Mode) |
 | **P7** | Up Button | Active LOW with internal pull-up |
 | **P5** | Down Button | Active LOW with internal pull-up |
 | **P3** | Left Button | Active LOW with internal pull-up |
 | **P4** | Right Button | Active LOW with internal pull-up |
 | **P6** | Select / OK Button | Active LOW with internal pull-up |
+
+---
+
+### 9. MicroSD Storage Bus
+| Signal | ESP32-S3 GPIO | Description / Notes |
+| :--- | :--- | :--- |
+| **CS / CD** | **GPIO 10** | MicroSD SPI Chip Select |
+| **SCK** | **GPIO 12** | Shared SPI Clock |
+| **MOSI** | **GPIO 11** | Shared SPI Master Out |
+| **MISO** | **GPIO 13** | Shared SPI Master In |
+| **Card Detect** | **GPIO 38** | Card detect line (pulled low on insertion) |
+
+---
+
+## 🔍 Built-in Hardware Info & Pin Inspection Engine
+
+ESP32-R3X features an advanced on-device **Hardware Info & Probe Engine** (`Tools -> Hardware Info`):
+
+- **12 Monitored Modules**:
+  1. `CC1101 SUB-GHZ` (SPI2, CS: 5)
+  2. `NRF24 HUB (SLOT1)` (SPI2, CE: 15, CSN: 4)
+  3. `NRF24 HUB (SLOT2)` (SPI2, CE: 47, CSN: 48)
+  4. `NRF24 HUB (SLOT3)` (SPI2, CE: 14, CSN: 21)
+  5. `SD STORAGE BUS` (SPI2, CS: 10)
+  6. `PN532 RFID / NFC` (SPI2, SS: 5)
+  7. `NEO-6M GPS` (UART2, RX: 5, TX: 6)
+  8. `IR TRANSCEIVER` (GPIO, TX: 14, RX: 21)
+  9. `PCF8574 I2C EXP` (I2C, SDA: 1, SCL: 2)
+  10. `ILI9341 DISPLAY` (HSPI3, CS: 17, DC: 16)
+  11. `XPT2046 TOUCH` (HSPI3, CS: 18, CLK: 36)
+  12. `WIFI & BLE 5.0` (SoC Internal Radio)
+
+### Eliminating False-Positive Detections:
+Older firmware implementations checked only whether bus lines returned `> 0`, which yielded false `OK` readings on disconnected hardware due to floating inputs or internal pull-ups returning `0xFF`. The upgraded detection engine strictly performs:
+- **CC1101**: Validates `PARTNUM == 0x00` and `VERSION` range, followed by a bidirectional pattern read/write test (`0x55` and `0xAA` on `PKTLEN`).
+- **NRF24**: Verifies chip connection using bidirectional RF channel writing (`0x3C`/`0x5A`) and readback verification.
+- **MicroSD**: Validates hardware initialization via `SD.cardType() != CARD_NONE`.
+- **PN532**: SPI firmware query via `s_nfc.getFirmwareVersion()`.
+- **GPS**: Active stream listening on UART2 for ASCII NMEA sentence headers.
+- **IR Receiver**: Pulldown bias validation distinguishing true TSOP receiver pull-up from open/floating lines.
+- **I2C Bus**: Active ACK probing across valid address windows `0x08..0x77`.
+
+### Interactive Per-Module Pin Inspection:
+From the Hardware Info list, tapping any module or pressing `SELECT` opens the **Pinout & Inspection** screen:
+- Complete schematic pin mapping with GPIO numbers, directional indicators, and bus assignments.
+- Real-time `STATUS: CONNECTED [ONLINE / OK]` or `STATUS: NOT DETECTED [DISCONNECTED]` badge.
+- Interactive **`[TEST NOW]`** button: allows re-probing just that module on-demand to test custom wiring, breakout boards, or breadboard connections without restarting the device.
+
